@@ -1,0 +1,35 @@
+name: Keep Supabase active
+
+on:
+  schedule:
+    # Four harmless reads per day. GitHub Actions schedules use UTC.
+    - cron: '17 2,8,14,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  database-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger the protected read-only check
+        env:
+          PANEL_KEEPALIVE_URL: ${{ secrets.PANEL_KEEPALIVE_URL }}
+          KEEPALIVE_SECRET: ${{ secrets.KEEPALIVE_SECRET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PANEL_KEEPALIVE_URL" || -z "$KEEPALIVE_SECRET" ]]; then
+            echo "Configure PANEL_KEEPALIVE_URL and KEEPALIVE_SECRET in GitHub Actions secrets."
+            exit 1
+          fi
+          curl --fail --silent --show-error \
+            --retry 2 --retry-delay 10 --max-time 20 \
+            "$PANEL_KEEPALIVE_URL/api/keepalive" \
+            -H "Authorization: Bearer $KEEPALIVE_SECRET" \
+            -o /dev/null

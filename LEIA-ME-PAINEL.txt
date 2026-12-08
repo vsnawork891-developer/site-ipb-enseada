@@ -53,6 +53,13 @@ PUBLICAÇÃO
 - Escalas, equipes e a nova biblioteca musical passam pelo endpoint server-side `/api/louvor.js`, que valida sessão e permissões antes de acessar o banco.
 - Execute primeiro a migration no Supabase. Depois publique os arquivos na branch de produção do Vercel.
 
+MANTER O PROJETO SUPABASE GRATUITO ATIVO
+- O workflow `.github/workflows/supabase-keepalive.yml` aciona quatro consultas somente de leitura por dia ao Supabase (02:17, 08:17, 14:17 e 20:17 UTC). Também pode ser executado manualmente na aba Actions do GitHub.
+- No Vercel, cadastre `KEEPALIVE_SECRET` como variável de ambiente de produção. Use um valor aleatório forte e cadastre o mesmo valor como secret no GitHub.
+- No repositório GitHub, abra Settings > Secrets and variables > Actions > New repository secret e cadastre `PANEL_KEEPALIVE_URL` com a URL de produção do painel e `KEEPALIVE_SECRET` com o mesmo valor configurado no Vercel.
+- O workflow chama `/api/keepalive`, que exige o segredo e usa `SUPABASE_SECRET_KEY` no servidor para consultar apenas `profiles.id`. A chave do Supabase não é copiada para o GitHub, e a rotina não grava nem retorna dados do perfil.
+- A rotina reduz o risco de pausa por inatividade, mas não garante que o Supabase nunca pausará um projeto gratuito. Depois de publicar na branch padrão, confirme uma execução manual bem-sucedida na aba Actions e mantenha alertas de falha habilitados.
+
 MELHORIA DA TELA DE LOGIN
 - O telefone aceita números com DDD e é formatado visualmente enquanto é digitado; a autenticação continua usando os mesmos 10 ou 11 dígitos cadastrados.
 - Os campos de senha têm controles para mostrar/ocultar o conteúdo, também disponíveis na troca obrigatória da senha inicial.
